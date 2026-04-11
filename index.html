@@ -1,832 +1,100 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🚀 Space Quiz: Solar System Adventure</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #0a0a1a;
-            color: #fff;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-        .stars {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 0;
-        }
-        .star {
-            position: absolute; width: 2px; height: 2px; background: white;
-            border-radius: 50%; animation: twinkle 3s infinite;
-        }
-        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-        .container {
-            max-width: 800px; margin: 0 auto; padding: 20px;
-            position: relative; z-index: 1;
-        }
-        header {
-            text-align: center; padding: 30px 0;
-            border-bottom: 3px solid #00f3ff;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
-            margin-bottom: 30px;
-            background: rgba(10, 10, 26, 0.8);
-            border-radius: 15px;
-        }
-        .lang-toggle {
-            position: absolute; top: 15px; right: 20px;
-            background: linear-gradient(135deg, #ff00f7, #00f3ff);
-            border: none; color: #fff; padding: 8px 16px;
-            border-radius: 20px; cursor: pointer; font-weight: bold;
-            font-size: 1em; transition: all 0.3s ease;
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
-            z-index: 10;
-        }
-        .lang-toggle:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(255, 0, 247, 0.7); }
-        h1 {
-            font-size: 2.5em; margin-bottom: 10px;
-            text-shadow: 0 0 10px #00f3ff, 0 0 20px #00f3ff;            animation: glow 2s ease-in-out infinite alternate;
-        }
-        @keyframes glow {
-            from { text-shadow: 0 0 10px #00f3ff, 0 0 20px #00f3ff; }
-            to { text-shadow: 0 0 20px #ff00f7, 0 0 30px #ff00f7; }
-        }
-        .subtitle {
-            color: #ff00f7; font-size: 1.2em;
-            text-shadow: 0 0 10px rgba(255, 0, 247, 0.7);
-        }
-        .rules {
-            background: rgba(0, 243, 255, 0.1);
-            border: 2px solid #00f3ff;
-            border-radius: 10px; padding: 15px;
-            margin-bottom: 30px;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
-        }
-        .rules h3 { color: #00f3ff; margin-bottom: 10px; }
-        .progress-bar {
-            width: 100%; height: 30px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px; overflow: hidden;
-            margin-bottom: 30px; border: 2px solid #ff00f7;
-            box-shadow: 0 0 10px rgba(255, 0, 247, 0.5);
-        }
-        .progress {
-            height: 100%; background: linear-gradient(90deg, #00f3ff, #ff00f7);
-            transition: width 0.5s ease;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: bold; text-shadow: 0 0 5px rgba(0,0,0,0.8);
-        }
-        .question-card {
-            background: rgba(10, 10, 26, 0.9);
-            border: 3px solid #00f3ff; border-radius: 20px;
-            padding: 25px; margin-bottom: 25px;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
-            transition: all 0.3s ease; display: none;
-        }
-        .question-card.active { display: block; animation: slideIn 0.5s ease; }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .planet-icon { font-size: 3em; margin-bottom: 10px; }
-        .question-number { color: #ff00f7; font-weight: bold; font-size: 1.1em; margin-bottom: 10px; }
-        .question-text { font-size: 1.4em; margin-bottom: 20px; line-height: 1.4; }
-        .answers { display: flex; flex-direction: column; gap: 12px; }
-        .answer-btn {
-            background: rgba(0, 243, 255, 0.1);
-            border: 2px solid #00f3ff; color: #fff;            padding: 15px 20px; border-radius: 10px;
-            cursor: pointer; font-size: 1.1em;
-            transition: all 0.3s ease; text-align: left;
-        }
-        .answer-btn:hover {
-            background: rgba(0, 243, 255, 0.3);
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
-            transform: translateX(5px);
-        }
-        .answer-btn.correct {
-            background: rgba(0, 255, 100, 0.3);
-            border-color: #00ff64;
-            box-shadow: 0 0 20px rgba(0, 255, 100, 0.6);
-            animation: correctPulse 0.5s ease;
-        }
-        .answer-btn.wrong {
-            background: rgba(255, 50, 50, 0.3);
-            border-color: #ff3232;
-            box-shadow: 0 0 20px rgba(255, 50, 50, 0.6);
-            animation: shake 0.5s ease;
-        }
-        @keyframes correctPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-        
-        /* Pulsing bonus star button */
-        .bonus-star {
-            display: none;
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, #ffd700, #ffed4e);
-            border-radius: 50%;
-            cursor: pointer;
-            animation: pulse-star 1.5s ease-in-out infinite;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4);
-            z-index: 1000;
-            border: 3px solid #fff;
-            transition: transform 0.3s ease;
-        }
-        .bonus-star.show { display: flex; align-items: center; justify-content: center; }
-        .bonus-star:hover { transform: scale(1.15); }
-        .bonus-star:active { transform: scale(0.95); }
-        
-        @keyframes pulse-star {
-            0%, 100% { 
-                transform: scale(1);
-                box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4);
-            }            50% { 
-                transform: scale(1.1);
-                box-shadow: 0 0 40px rgba(255, 215, 0, 1), 0 0 80px rgba(255, 215, 0, 0.6);
-            }
-        }
-        
-        .bonus-star-icon {
-            font-size: 2.5em;
-            animation: rotate-star 4s linear infinite;
-        }
-        
-        @keyframes rotate-star {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .bonus-label {
-            position: absolute;
-            bottom: -25px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 215, 0, 0.9);
-            color: #0a0a1a;
-            padding: 4px 10px;
-            border-radius: 10px;
-            font-size: 0.8em;
-            font-weight: bold;
-            white-space: nowrap;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-        }
-
-        .follow-up {
-            margin-top: 20px; padding: 15px;
-            background: rgba(255, 0, 247, 0.1);
-            border-left: 4px solid #ff00f7; border-radius: 5px; display: none;
-        }
-        .follow-up.show { display: block; animation: fadeIn 0.5s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .follow-up-label { color: #ff00f7; font-weight: bold; margin-bottom: 10px; }
-        .follow-up-input {
-            width: 100%; padding: 10px; border: 2px solid #ff00f7;
-            border-radius: 8px; background: rgba(10, 10, 26, 0.8);
-            color: #fff; font-size: 1em; font-family: inherit;
-        }
-        .nav-buttons { display: flex; gap: 15px; margin-top: 25px; justify-content: space-between; }
-        .nav-btn {
-            background: linear-gradient(135deg, #00f3ff, #ff00f7);
-            border: none; color: #fff; padding: 15px 30px;
-            border-radius: 25px; cursor: pointer; font-size: 1.1em;
-            font-weight: bold; transition: all 0.3s ease;            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
-        }
-        .nav-btn:hover { transform: translateY(-3px); box-shadow: 0 5px 25px rgba(255, 0, 247, 0.7); }
-        .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .results {
-            display: none; text-align: center; padding: 40px;
-            background: rgba(10, 10, 26, 0.95);
-            border: 3px solid #00f3ff; border-radius: 20px;
-            box-shadow: 0 0 30px rgba(0, 243, 255, 0.6);
-            animation: slideIn 0.8s ease;
-        }
-        .results.show { display: block; }
-        .results-icon { font-size: 6em; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-        .results h2 { font-size: 2.5em; margin-bottom: 15px; text-shadow: 0 0 15px #ff00f7; }
-        .score-display { font-size: 3em; margin: 20px 0; color: #00f3ff; text-shadow: 0 0 20px rgba(0, 243, 255, 0.8); }
-        .confetti {
-            position: fixed; width: 10px; height: 10px;
-            background: #00f3ff; animation: confetti-fall 3s linear forwards; z-index: 1000;
-        }
-        @keyframes confetti-fall {
-            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-        }
-        .hint-btn {
-            background: rgba(255, 215, 0, 0.2); border: 2px solid #ffd700;
-            color: #ffd700; padding: 8px 15px; border-radius: 8px;
-            cursor: pointer; font-size: 0.9em; margin-top: 10px;
-            transition: all 0.3s ease;
-        }
-        .hint-btn:hover { background: rgba(255, 215, 0, 0.4); box-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
-        .hint-text {
-            margin-top: 10px; padding: 10px; background: rgba(255, 215, 0, 0.1);
-            border-radius: 8px; display: none; color: #ffd700;
-        }
-        .hint-text.show { display: block; animation: fadeIn 0.3s ease; }
-        @media (max-width: 600px) {
-            h1 { font-size: 1.8em; }
-            .question-text { font-size: 1.2em; }
-            .answer-btn { font-size: 1em; padding: 12px 15px; }
-            .nav-buttons { flex-direction: column; }
-            .nav-btn { width: 100%; }
-            .lang-toggle { top: 10px; right: 10px; padding: 6px 12px; font-size: 0.9em; }
-            .bonus-star { width: 60px; height: 60px; bottom: 20px; right: 20px; }
-            .bonus-star-icon { font-size: 2em; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🚀 Space Quiz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;background:#0a0a1a;color:#fff;min-height:100vh;position:relative;overflow-x:hidden}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s infinite}@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.start-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(5,5,20,.92);z-index:2000;display:flex;align-items:center;justify-content:center;animation:fadeIn .5s ease;overflow-y:auto;padding:20px}.start-overlay.hidden{display:none}.start-card{background:rgba(15,15,35,.95);border:3px solid #00f3ff;border-radius:25px;padding:0;max-width:550px;width:100%;box-shadow:0 0 40px rgba(0,243,255,.5);animation:slideIn .6s ease;text-align:center;position:relative;overflow:hidden}.start-img{width:100%;height:auto;display:block;border-bottom:2px solid #00f3ff}.start-body{padding:30px 25px 25px}.start-lang{position:absolute;top:15px;right:15px;display:flex;background:rgba(0,0,0,.6);border-radius:25px;padding:3px;border:2px solid #333;z-index:10}.start-lang-btn{padding:6px 12px;border:none;border-radius:20px;cursor:pointer;font-weight:700;font-size:.8em;transition:all .3s ease;background:transparent;color:#888;border:2px solid transparent}.start-lang-btn.active.en{background:linear-gradient(135deg,#00f3ff,#0080ff);color:#fff;border-color:#00f3ff;box-shadow:0 0 12px #00f3ff}.start-lang-btn.active.ru{background:linear-gradient(135deg,#ff00f7,#ff0080);color:#fff;border-color:#ff00f7;box-shadow:0 0 12px #ff00f7}.start-body h2{font-size:1.8em;margin-bottom:5px;text-shadow:0 0 15px #00f3ff}.start-subtitle{color:#ff00f7;font-size:1em;margin-bottom:18px}.start-rules{text-align:left;background:rgba(0,243,255,.05);border:2px solid rgba(0,243,255,.3);border-radius:15px;padding:16px;margin:15px 0}.start-rules h3{color:#00f3ff;margin-bottom:10px;font-size:1em}.start-rules ul{list-style:none}.start-rules li{padding:5px 0;font-size:.95em;line-height:1.4}.start-btn{background:linear-gradient(135deg,#00f3ff,#ff00f7);border:none;color:#fff;padding:16px 50px;border-radius:30px;cursor:pointer;font-size:1.3em;font-weight:700;transition:all .3s ease;box-shadow:0 0 25px rgba(0,243,255,.6);margin-top:5px}.start-btn:hover{transform:scale(1.08)}
+.container{max-width:800px;margin:0 auto;padding:20px;position:relative;z-index:1;display:none}.container.show{display:block}header{text-align:center;padding:30px 0 40px;border-bottom:3px solid #00f3ff;margin-bottom:30px;background:rgba(10,10,26,.8);border-radius:15px;position:relative}
+.lang-toggle{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);display:flex;background:rgba(0,0,0,.6);border-radius:25px;padding:3px;border:2px solid #333}.lang-btn{padding:6px 18px;border:none;border-radius:20px;cursor:pointer;font-weight:700;font-size:.9em;background:transparent;color:#888;border:2px solid transparent}.lang-btn.active.en{background:linear-gradient(135deg,#00f3ff,#0080ff);color:#fff;border-color:#00f3ff;box-shadow:0 0 12px #00f3ff}.lang-btn.active.ru{background:linear-gradient(135deg,#ff00f7,#ff0080);color:#fff;border-color:#ff00f7;box-shadow:0 0 12px #ff00f7}
+h1{font-size:2.5em;margin-bottom:10px;text-shadow:0 0 10px #00f3ff}.subtitle-text{color:#ff00f7;font-size:1.2em}.progress-bar{width:100%;height:30px;background:rgba(255,255,255,.1);border-radius:15px;overflow:hidden;margin-bottom:30px;border:2px solid #ff00f7}.progress{height:100%;background:linear-gradient(90deg,#00f3ff,#ff00f7);transition:width .5s ease;display:flex;align-items:center;justify-content:center;font-weight:700}
+.question-card{background:rgba(10,10,26,.9);border:3px solid #00f3ff;border-radius:20px;padding:25px;margin-bottom:25px;display:none}.question-card.active{display:block;animation:slideIn .5s ease}@keyframes slideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}.planet-icon{font-size:3em;margin-bottom:10px}.question-number{color:#ff00f7;font-weight:700;margin-bottom:10px}.question-text{font-size:1.4em;margin-bottom:20px}.answers{display:flex;flex-direction:column;gap:12px}.answer-btn{background:rgba(0,243,255,.1);border:2px solid #00f3ff;color:#fff;padding:15px 20px;border-radius:10px;cursor:pointer;font-size:1.1em;transition:all .3s ease;text-align:left}.answer-btn:hover{background:rgba(0,243,255,.3)}.answer-btn.correct{background:rgba(0,255,100,.3);border-color:#00ff64}.answer-btn.wrong{background:rgba(255,50,50,.3);border-color:#ff3232}
+.bonus-star{display:none;position:fixed;bottom:30px;right:30px;width:70px;height:70px;background:linear-gradient(135deg,#ffd700,#ffed4e);border-radius:50%;cursor:pointer;animation:pulse-star 1.5s ease-in-out infinite;z-index:1000;border:3px solid #fff}.bonus-star.show{display:flex;align-items:center;justify-content:center}@keyframes pulse-star{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}.bonus-star-icon{font-size:2.5em}.bonus-label{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);background:rgba(255,215,0,.9);color:#0a0a1a;padding:4px 10px;border-radius:10px;font-size:.8em;font-weight:700}
+.follow-up{margin-top:20px;padding:15px;background:rgba(255,0,247,.1);border-left:4px solid #ff00f7;border-radius:5px;display:none}.follow-up.show{display:block}.follow-up-label{color:#ff00f7;font-weight:700;margin-bottom:10px}.follow-up-input{width:100%;padding:10px;border:2px solid #ff00f7;border-radius:8px;background:rgba(10,10,26,.8);color:#fff}
+.nav-buttons{display:flex;gap:15px;margin-top:25px;justify-content:space-between}.nav-btn{background:linear-gradient(135deg,#00f3ff,#ff00f7);border:none;color:#fff;padding:15px 30px;border-radius:25px;cursor:pointer;font-size:1.1em;font-weight:700}.nav-btn:disabled{opacity:.5;cursor:not-allowed}
+.results{display:none;text-align:center;padding:40px;background:rgba(10,10,26,.95);border:3px solid #00f3ff;border-radius:20px}.results.show{display:block}.results-icon{font-size:6em;margin-bottom:20px}.score-display{font-size:3em;margin:20px 0;color:#00f3ff}
+.hint-btn{background:rgba(255,215,0,.2);border:2px solid #ffd700;color:#ffd700;padding:8px 15px;border-radius:8px;cursor:pointer;margin-top:10px}.hint-text{margin-top:10px;padding:10px;background:rgba(255,215,0,.1);border-radius:8px;display:none;color:#ffd700}.hint-text.show{display:block}
+.music-control{position:absolute;top:15px;left:15px;background:rgba(0,0,0,.6);border:2px solid #00f3ff;border-radius:50%;width:45px;height:45px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s ease;z-index:10;font-size:1.3em}.music-control.on{border-color:#00ff64}.music-control.off{border-color:#ff3232;opacity:.7}
+</style>
 </head>
 <body>
-    <div class="stars" id="stars"></div>    <div class="container">
-        <header>
-            <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()">🇬🇧 EN</button>
-            <h1 data-key="title">🚀 SPACE QUIZ</h1>
-            <div class="subtitle" data-key="subtitle">Solar System Adventure</div>
-        </header>
+<div class="stars" id="stars"></div>
 
-        <div class="rules">
-            <h3 data-key="rulesTitle">📋 Правила:</h3>
-            <ul style="margin-left: 20px; line-height: 1.8;">
-                <li data-key="rule1">✅ +1 балл за правильный ответ</li>
-                <li data-key="rule2">⭐ Нажми на звёздочку для бонусного задания</li>
-                <li data-key="rule3">💬 Бонусный балл за креативный ответ</li>
-                <li data-key="rule4">💡 Кнопка "Подсказка" покажет факт</li>
-            </ul>
-        </div>
+<audio id="bgMusic" loop>
+<source src="https://dl.dropboxusercontent.com/scl/fi/c18enm51euepmcc82ufi1/space-ranger-moire-main-version-03-04-10814.mp3?rlkey=zpj2ou5ggilqinzsgrmmsysn1&st=bqvdm4es" type="audio/mpeg">
+</audio>
 
-        <div class="progress-bar">
-            <div class="progress" id="progressBar">0/9 🚀</div>
-        </div>
+<div class="start-overlay" id="startOverlay">
+<div class="start-card">
+<div class="start-lang">
+<button class="start-lang-btn active en" id="startBtnEN" onclick="setStartLang('en')">🇬🇧 EN</button>
+<button class="start-lang-btn ru" id="startBtnRU" onclick="setStartLang('ru')">🇷🇺 RU</button>
+</div>
+<img class="start-img" src="https://dl.dropboxusercontent.com/scl/fi/qhsg6wglnla4ljbayfpnv/15dd65cc0-8ab7-496b-8d5c-64a69b57dfbd.png?rlkey=mie6roolngx0ictabk005we5c&st=tk7gak37" alt="Space">
+<div class="start-body">
+<h2>🚀 SPACE QUIZ</h2>
+<div class="start-subtitle">Solar System Adventure</div>
+<div class="start-rules">
+<h3>📋 Rules:</h3>
+<ul>
+<li>✅ +1 point for correct answer</li>
+<li>⭐ Click star for bonus question</li>
+<li>💡 Hint shows cool fact</li>
+<li>🪐 9 planets — 9 questions</li>
+</ul>
+</div>
+<button class="start-btn" onclick="startQuiz()">🚀 Let's Go!</button>
+</div></div>
+</div>
 
-        <div id="quizContainer"></div>
+<div class="container" id="quizContainer">
+<header>
+<button class="music-control on" id="musicBtn" onclick="toggleMusic()">🎵</button>
+<h1>🚀 SPACE QUIZ</h1>
+<div class="subtitle-text">Solar System Adventure</div>
+<div class="lang-toggle">
+<button class="lang-btn active en" id="btnEN" onclick="setLanguage('en')">🇬🇧 EN</button>
+<button class="lang-btn ru" id="btnRU" onclick="setLanguage('ru')">🇷🇺 RU</button>
+</div>
+</header>
+<div class="progress-bar"><div class="progress" id="progressBar">0/9 🚀</div></div>
+<div id="quizCards"></div>
+<div class="results" id="results">
+<div class="results-icon">🌟</div>
+<h2 id="resultsTitle">Cosmic Master!</h2>
+<div class="score-display" id="scoreDisplay">9/9</div>
+<p id="resultsMessage"></p>
+<button class="nav-btn" onclick="restartQuiz()">🔄 Play Again</button>
+</div>
+<div class="nav-buttons" id="navButtons">
+<button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>⬅️ Back</button>
+<button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next ➡️</button>
+</div>
+</div>
+<div class="bonus-star" id="bonusStar" onclick="showBonusQuestion()"><div class="bonus-star-icon">⭐</div><div class="bonus-label">Bonus!</div></div>
 
-        <div class="results" id="results">
-            <div class="results-icon" id="resultsIcon">🌟</div>
-            <h2 id="resultsTitle" data-key="resultMaster">Cosmic Master!</h2>
-            <div class="score-display" id="scoreDisplay">9/9</div>
-            <p id="resultsMessage" style="font-size: 1.2em; margin-bottom: 30px;"></p>
-            <button class="nav-btn" onclick="restartQuiz()" data-key="restart">🔄 Начать заново</button>
-        </div>
+<script>
+let currentLang='en',currentQuestion=0,score=0,answered=[],musicOn=true;
+const bgMusic=document.getElementById('bgMusic');
 
-        <div class="nav-buttons" id="navButtons">
-            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled data-key="back">⬅️ Назад</button>
-            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()" data-key="next">Вперёд ➡️</button>
-        </div>
-    </div>
+const translations={en:{startBtn:"🚀 Let's Go!",title:"🚀 SPACE QUIZ",subtitle:"Solar System Adventure",back:"⬅️ Back",next:"Next ➡️",results:"🏆 Results",restart:"🔄 Play Again",hint:"💡 Hint",followUpLabel:"💬 Bonus Question:",followUpPlaceholder:"Write your answer...",progress:"🚀",resultMaster:"🌟 Cosmic Master!",resultMasterMsg:"Amazing job!",resultExplorer:"🌠 Space Explorer!",resultExplorerMsg:"Great job!",resultCadet:"🌍 Earth Cadet!",resultCadetMsg:"Good start!",resultNewbie:"👽 Alien Newbie!",resultNewbieMsg:"Keep learning!",bonusLabel:"Bonus!"},ru:{startBtn:"🚀 Поехали!",title:"🚀 КОСМИЧЕСКИЙ КВИЗ",subtitle:"Приключение в Солнечной системе",back:"⬅️ Назад",next:"Вперёд ➡️",results:"🏆 Результаты",restart:"🔄 Играть снова",hint:"💡 Подсказка",followUpLabel:"💬 Бонусный вопрос:",followUpPlaceholder:"Напиши ответ...",progress:"🚀",resultMaster:"🌟 Космический Мастер!",resultMasterMsg:"Потрясающе!",resultExplorer:"🌠 Исследователь Космоса!",resultExplorerMsg:"Отлично!",resultCadet:"🌍 Земной Кадет!",resultCadetMsg:"Хорошее начало!",resultNewbie:"👽 Космический Новичок!",resultNewbieMsg:"Не переживай!",bonusLabel:"Бонус!"}};
 
-    <!-- Pulsing bonus star button -->
-    <div class="bonus-star" id="bonusStar" onclick="showBonusQuestion()">
-        <div class="bonus-star-icon">⭐</div>
-        <div class="bonus-label" data-key="bonusLabel">Бонус!</div>
-    </div>
+const questions={en:[{planet:"☿️ Mercury",question:"Why is one DAY on Mercury longer than its YEAR?",answers:[{text:"Because it spins slowly and orbits fast",correct:true},{text:"Because it's lazy 😴",correct:false},{text:"Because aliens stop time",correct:false}],followUp:"If you lived on Mercury, would you have more birthdays?",hint:"🌡️ One Mercury day = 59 Earth days, year = 88 days!"},{planet:"♀️ Venus",question:"What makes Venus the HOTTEST planet?",answers:[{text:"It's closest to the Sun",correct:false},{text:"Thick CO₂ clouds trap heat",correct:true},{text:"It has volcanoes everywhere",correct:false}],followUp:"Would you visit Venus?",hint:"🔥 Venus is hotter than Mercury!"},{planet:"🌍 Earth",question:"True or False: Earth is the only planet with liquid water.",answers:[{text:"True",correct:true},{text:"False",correct:false}],followUp:"What's the BEST thing about Earth?",hint:"💧 Earth has liquid water oceans!"},{planet:"♂️ Mars",question:"What is TRUE about Mars?",answers:[{text:"It has green aliens 👽",correct:false},{text:"It has the biggest volcano",correct:true},{text:"It rains cola there 🥤",correct:false}],followUp:"What 3 things would you take to Mars?",hint:"🏔️ Olympus Mons is 3x higher than Everest!"},{planet:"♃ Jupiter",question:"How big is Jupiter?",answers:[{text:"2.5x more massive than all other planets combined!",correct:true},{text:"Same size as Earth",correct:false},{text:"Smaller than Saturn",correct:false}],followUp:"What would you want to see on Jupiter?",hint:"🌟 Jupiter is the king of planets!"},{planet:"♄ Saturn",question:"Saturn's rings are made mostly of...",answers:[{text:"Gold and diamonds 💎",correct:false},{text:"Ice, rock, and dust",correct:true},{text:"Old satellites",correct:false}],followUp:"Draw Saturn with emojis! Example: 🪐 + ❄️",hint:"💍 Rings are made of ice and rock!"},{planet:"♅ Uranus",question:"Why is Uranus called 'the sideways planet'?",answers:[{text:"It's always tired 😪",correct:false},{text:"It rotates on its side",correct:true},{text:"Its rings are vertical",correct:false}],followUp:"What hobby would Uranus have?",hint:"🎳 Uranus rotates at 98-degree angle!"},{planet:"♆ Neptune",question:"Neptune has the strongest... in the Solar System!",answers:[{text:"Wi-Fi signal 📶",correct:false},{text:"Winds — up to 2,000 km/h!",correct:true},{text:"Gravity",correct:false}],followUp:"What would you do in 2000 km/h wind?",hint:"💨 Winds faster than a jet plane!"},{planet:"🪙 Pluto",question:"Why is Pluto called a 'dwarf planet'?",answers:[{text:"Too small, shares orbit with icy objects",correct:true},{text:"Bad behaviour 😅",correct:false},{text:"Scientists made a mistake",correct:false}],followUp:"Should Pluto be a planet again?",hint:"🌌 Pluto is smaller than Earth's moon!"}],ru:[{planet:"☿️ Меркурий",question:"Почему ДЕНЬ на Меркурии длиннее ГОДА?",answers:[{text:"Медленно вращается, быстро летает",correct:true},{text:"Потому что ленивый 😴",correct:false},{text:"Пришельцы остановили время",correct:false}],followUp:"Было бы больше дней рождения на Меркурии?",hint:"🌡️ День = 59 земных дней, год = 88 дней!"},{planet:"♀️ Венера",question:"Что делает Венеру САМОЙ ГОРЯЧЕЙ?",answers:[{text:"Она ближе к Солнцу",correct:false},{text:"Облака CO₂ держат тепло",correct:true},{text:"Везде вулканы",correct:false}],followUp:"Посетил бы Венеру?",hint:"🔥 Венера горячее Меркурия!"},{planet:"🌍 Земля",question:"Правда: Земля единственная с жидкой водой?",answers:[{text:"Правда",correct:true},{text:"Ложь",correct:false}],followUp:"Что лучшее на Земле?",hint:"💧 На Земле есть океаны!"},{planet:"♂️ Марс",question:"Что ПРАВДА о Марсе?",answers:[{text:"Зелёные пришельцы 👽",correct:false},{text:"Самый большой вулкан",correct:true},{text:"Дождь из колы 🥤",correct:false}],followUp:"Что взял бы на Марс?",hint:"🏔️ Олимп в 3 раза выше Эвереста!"},{planet:"♃ Юпитер",question:"Насколько велик Юпитер?",answers:[{text:"В 2.5 раза массивнее всех планет!",correct:true},{text:"Как Земля",correct:false},{text:"Меньше Сатурна",correct:false}],followUp:"Что хочешь увидеть на Юпитере?",hint:"🌟 Юпитер — король планет!"},{planet:"♄ Сатурн",question:"Кольца Сатурна из...",answers:[{text:"Золота и алмазов 💎",correct:false},{text:"Льда, камней и пыли",correct:true},{text:"Старых спутников",correct:false}],followUp:"Нарисуй Сатурн эмодзи! 🪐",hint:"💍 Кольца из льда и камня!"},{planet:"♅ Уран",question:"Почему Уран «планета на боку»?",answers:[{text:"Всегда уставший 😪",correct:false},{text:"Вращается на боку",correct:true},{text:"Кольца вертикальные",correct:false}],followUp:"Какое хобби у Урана?",hint:"🎳 Уран под углом 98 градусов!"},{planet:"♆ Нептун",question:"У Нептуна самые сильные...?",answers:[{text:"Wi-Fi 📶",correct:false},{text:"Ветры до 2000 км/ч!",correct:true},{text:"Гравитация",correct:false}],followUp:"Что при ветре 2000 км/ч?",hint:"💨 Быстрее реактивного самолёта!"},{planet:"🪙 Плутон",question:"Почему Плутон «карликовая планета»?",answers:[{text:"Маленький, делит орбиту",correct:true},{text:"Плохое поведение 😅",correct:false},{text:"Учёные ошиблись",correct:false}],followUp:"Должен быть планетой снова?",hint:"🌌 Плутон меньше Луны!"}]};
 
-    <script>
-        // ===== ЯЗЫКОВЫЕ НАСТРОЙКИ =====
-        let currentLang = 'ru';
-        
-        const translations = {
-            en: {
-                title: "🚀 SPACE QUIZ",                subtitle: "Solar System Adventure",
-                rulesTitle: "📋 Rules:",
-                rule1: "✅ +1 point for correct answer",
-                rule2: "⭐ Click the star for bonus task",
-                rule3: "💬 Bonus point for creative follow-up",
-                rule4: "💡 Hint button shows a fun fact",
-                back: "⬅️ Back",
-                next: "Next ➡️",
-                results: "🏆 Results",
-                restart: "🔄 Restart Quiz",
-                hint: "💡 Hint",
-                followUpLabel: "💬 Bonus Question:",
-                followUpPlaceholder: "Write your answer here...",
-                progress: "🚀",
-                correct: "✅ Correct!",
-                wrong: "❌ Try again!",
-                resultMaster: "🌟 Cosmic Master!",
-                resultMasterMsg: "You know the Solar System like an astronaut! Amazing job!",
-                resultExplorer: "🌠 Space Explorer!",
-                resultExplorerMsg: "Great job — just a few more facts to discover!",
-                resultCadet: "🌍 Earth Cadet!",
-                resultCadetMsg: "Good start — let's explore more planets together!",
-                resultNewbie: "👽 Alien Newbie!",
-                resultNewbieMsg: "No worries — every expert was once a beginner!",
-                bonus: "🎁 Bonus: +{points} points for creative answers!",
-                bonusLabel: "Bonus!",
-                listen: "Listen"
-            },
-            ru: {
-                title: "🚀 КОСМИЧЕСКИЙ КВИЗ",
-                subtitle: "Приключение в Солнечной системе",
-                rulesTitle: "📋 Правила:",
-                rule1: "✅ +1 балл за правильный ответ",
-                rule2: "⭐ Нажми на звёздочку для бонусного задания",
-                rule3: "💬 Бонусный балл за креативный ответ",
-                rule4: "💡 Кнопка «Подсказка» покажет факт",
-                back: "⬅️ Назад",
-                next: "Вперёд ➡️",
-                results: "🏆 Результаты",
-                restart: "🔄 Начать заново",
-                hint: "💡 Подсказка",
-                followUpLabel: "💬 Бонусный вопрос:",
-                followUpPlaceholder: "Напиши ответ здесь...",
-                progress: "🚀",
-                correct: "✅ Верно!",
-                wrong: "❌ Попробуй ещё!",
-                resultMaster: "🌟 Космический Мастер!",
-                resultMasterMsg: "Ты знаешь Солнечную систему как астронавт! Потрясающе!",
-                resultExplorer: "🌠 Исследователь Космоса!",
-                resultExplorerMsg: "Отлично! Осталось узнать ещё пару фактов!",                resultCadet: "🌍 Земной Кадет!",
-                resultCadetMsg: "Хорошее начало — давай изучать планеты вместе!",
-                resultNewbie: "👽 Космический Новичок!",
-                resultNewbieMsg: "Не переживай — каждый эксперт когда-то начинал!",
-                bonus: "🎁 Бонус: +{points} баллов за креативные ответы!",
-                bonusLabel: "Бонус!",
-                listen: "Прослушать"
-            }
-        };
-
-        // ===== ВОПРОСЫ НА ДВУХ ЯЗЫКАХ (без ✅ в текстах ответов) =====
-        const questions = {
-            en: [
-                {
-                    planet: "☿️ Mercury",
-                    question: "Why is one DAY on Mercury longer than its YEAR?",
-                    answers: [
-                        { text: "Because it spins slowly and orbits fast", correct: true },
-                        { text: "Because it's lazy 😴", correct: false },
-                        { text: "Because aliens stop time", correct: false }
-                    ],
-                    followUp: "If you lived on Mercury, would you have more birthdays? Why?",
-                    hint: "🌡️ One Mercury day = 59 Earth days, but its year = only 88 days!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "♀️ Venus",
-                    question: "What makes Venus the HOTTEST planet?",
-                    answers: [
-                        { text: "It's closest to the Sun", correct: false },
-                        { text: "Thick CO₂ clouds trap heat like a blanket", correct: true },
-                        { text: "It has volcanoes everywhere", correct: false }
-                    ],
-                    followUp: "Would you visit Venus? What would you need to survive?",
-                    hint: "🔥 Venus is hotter than Mercury even though it's farther from the Sun!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "🌍 Earth",
-                    question: "True or False: Earth is the only planet with liquid water on its surface.",
-                    answers: [
-                        { text: "True", correct: true },
-                        { text: "False", correct: false }
-                    ],
-                    followUp: "What's the BEST thing about Earth? (oceans, pizza, friends?)",
-                    hint: "💧 Earth is the only known planet with liquid water oceans!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "♂️ Mars",                    question: "What is TRUE about Mars?",
-                    answers: [
-                        { text: "It has green aliens 👽", correct: false },
-                        { text: "It has the Solar System's biggest volcano", correct: true },
-                        { text: "It rains cola there 🥤", correct: false }
-                    ],
-                    followUp: "If you went to Mars, what 3 things would you take?",
-                    hint: "🏔️ Olympus Mons is 3 times higher than Mount Everest!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "♃ Jupiter",
-                    question: "How big is Jupiter?",
-                    answers: [
-                        { text: "It's 2.5 times more massive than ALL other planets combined!", correct: true },
-                        { text: "It's the same size as Earth but has more rings", correct: false },
-                        { text: "It's smaller than Saturn and very light", correct: false }
-                    ],
-                    followUp: "If you could visit Jupiter, what would you want to see first?",
-                    hint: "🌟 Jupiter is the king of planets! It's heavier than all other planets together (×2.5)!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "♄ Saturn",
-                    question: "Saturn's rings are made mostly of...",
-                    answers: [
-                        { text: "Gold and diamonds 💎", correct: false },
-                        { text: "Ice, rock, and dust", correct: true },
-                        { text: "Old satellites", correct: false }
-                    ],
-                    followUp: "Draw Saturn with emojis! Example: 🪐 + ️ + 🪨",
-                    hint: "💍 The rings are made of billions of ice and rock particles!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "♅ Uranus",
-                    question: "Why is Uranus called 'the sideways planet'?",
-                    answers: [
-                        { text: "It's always tired 😪", correct: false },
-                        { text: "It rotates on its side — like a rolling ball", correct: true },
-                        { text: "Its rings are vertical", correct: false }
-                    ],
-                    followUp: "If Uranus was a person, what hobby would it have? (skateboarding? rolling?)",
-                    hint: "🎳 Uranus rotates at a 98-degree angle — literally on its side!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "♆ Neptune",
-                    question: "Neptune has the strongest... in the Solar System!",
-                    answers: [                        { text: "Wi-Fi signal 📶", correct: false },
-                        { text: "Winds — up to 2,000 km/h!", correct: true },
-                        { text: "Gravity — you'd weigh 10x more", correct: false }
-                    ],
-                    followUp: "What would you do in a 2000 km/h wind? (hold on? fly?)",
-                    hint: "💨 Those winds are faster than a jet plane!",
-                    audioLang: "en-US"
-                },
-                {
-                    planet: "🪙 Pluto",
-                    question: "Why is Pluto now called a 'dwarf planet'?",
-                    answers: [
-                        { text: "It's too small and shares its orbit with icy objects", correct: true },
-                        { text: "It got demoted for bad behaviour 😅", correct: false },
-                        { text: "Scientists made a mistake", correct: false }
-                    ],
-                    followUp: "Should Pluto be a main planet again? Yes or No — Why?",
-                    hint: "🌌 Pluto is smaller than Earth's moon and shares its orbit!",
-                    audioLang: "en-US"
-                }
-            ],
-            ru: [
-                {
-                    planet: "☿️ Меркурий",
-                    question: "Почему ДЕНЬ на Меркурии длиннее, чем ГОД?",
-                    answers: [
-                        { text: "Потому что он медленно вращается и быстро летает вокруг Солнца", correct: true },
-                        { text: "Потому что он ленивый 😴", correct: false },
-                        { text: "Потому что пришельцы останавливают время", correct: false }
-                    ],
-                    followUp: "Если бы ты жил на Меркурии, у тебя было бы больше дней рождения? Почему?",
-                    hint: "🌡️ Один день на Меркурии = 59 земных дней, а год = всего 88 дней!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "♀️ Венера",
-                    question: "Что делает Венеру САМОЙ ГОРЯЧЕЙ планетой?",
-                    answers: [
-                        { text: "Она ближе всех к Солнцу", correct: false },
-                        { text: "Густые облака из CO₂ держат тепло как одеяло", correct: true },
-                        { text: "На ней везде вулканы", correct: false }
-                    ],
-                    followUp: "Ты бы посетил Венеру? Что тебе нужно, чтобы выжить?",
-                    hint: "🔥 Венера горячее Меркурия, хотя она дальше от Солнца!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "🌍 Земля",
-                    question: "Правда или ложь: Земля — единственная планета с жидкой водой на поверхности.",
-                    answers: [                        { text: "Правда", correct: true },
-                        { text: "Ложь", correct: false }
-                    ],
-                    followUp: "Что самое ЛУЧШЕЕ на Земле? (океаны, пицца, друзья?)",
-                    hint: "💧 Земля — единственная известная планета с океанами жидкой воды!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "♂️ Марс",
-                    question: "Что ПРАВДА о Марсе?",
-                    answers: [
-                        { text: "На нём есть зелёные пришельцы 👽", correct: false },
-                        { text: "На нём самый большой вулкан в Солнечной системе", correct: true },
-                        { text: "Там идёт дождь из колы 🥤", correct: false }
-                    ],
-                    followUp: "Если бы ты полетел на Марс, какие 3 вещи ты бы взял?",
-                    hint: "🏔️ Олимп на Марсе в 3 раза выше Эвереста!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "♃ Юпитер",
-                    question: "Насколько велик Юпитер?",
-                    answers: [
-                        { text: "Он в 2.5 раза массивнее ВСЕХ остальных планет вместе взятых!", correct: true },
-                        { text: "Он такого же размера как Земля, но с кольцами", correct: false },
-                        { text: "Он меньше Сатурна и очень лёгкий", correct: false }
-                    ],
-                    followUp: "Если бы ты мог посетить Юпитер, что ты хотел бы увидеть первым?",
-                    hint: "🌟 Юпитер — король планет! Он тяжелее всех других планет вместе (×2.5)!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "♄ Сатурн",
-                    question: "Кольца Сатурна состоят в основном из...",
-                    answers: [
-                        { text: "Золота и алмазов 💎", correct: false },
-                        { text: "Льда, камней и пыли", correct: true },
-                        { text: "Старых спутников", correct: false }
-                    ],
-                    followUp: "Нарисуй Сатурн эмодзи! Пример: 🪐 + ❄️ + 🪨",
-                    hint: "💍 Кольца состоят из миллиардов частиц льда и камня!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "♅ Уран",
-                    question: "Почему Уран называют «планетой на боку»?",
-                    answers: [
-                        { text: "Потому что он всегда уставший 😪", correct: false },
-                        { text: "Потому что он вращается на боку — как катящийся мяч", correct: true },
-                        { text: "Потому что его кольца вертикальные", correct: false }                    ],
-                    followUp: "Если бы Уран был человеком, какое хобби у него было бы? (скейт? катание?)",
-                    hint: "🎳 Уран вращается под углом 98 градусов — буквально на боку!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "♆ Нептун",
-                    question: "У Нептуна самые сильные... в Солнечной системе!",
-                    answers: [
-                        { text: "Сигнал Wi-Fi 📶", correct: false },
-                        { text: "Ветры — до 2000 км/ч!", correct: true },
-                        { text: "Гравитация — ты бы весил в 10 раз больше", correct: false }
-                    ],
-                    followUp: "Что бы ты сделал при ветре 2000 км/ч? (держаться? лететь?)",
-                    hint: "💨 Эти ветры быстрее реактивного самолёта!",
-                    audioLang: "ru-RU"
-                },
-                {
-                    planet: "🪙 Плутон",
-                    question: "Почему Плутон теперь называют «карликовой планетой»?",
-                    answers: [
-                        { text: "Он слишком маленький и делит орбиту с ледяными объектами", correct: true },
-                        { text: "Его понизили за плохое поведение 😅", correct: false },
-                        { text: "Учёные ошиблись", correct: false }
-                    ],
-                    followUp: "Должен ли Плутон снова быть главной планетой? Да или Нет — Почему?",
-                    hint: "🌌 Плутон меньше Луны Земли и делит свою орбиту!",
-                    audioLang: "ru-RU"
-                }
-            ]
-        };
-
-        // ===== ПЕРЕМЕННЫЕ СОСТОЯНИЯ =====
-        let currentQuestion = 0;
-        let score = 0;
-        let answered = [];
-        let userAnswers = [];
-
-        // ===== ИНИЦИАЛИЗАЦИЯ =====
-        function initQuiz() {
-            currentQuestion = 0;
-            score = 0;
-            answered = new Array(9).fill(false);
-            userAnswers = new Array(9).fill(null);
-            renderQuestions();
-            updateProgress();
-            updateNavButtons();
-            updateLanguageUI();
-            hideBonusStar();
-        }
-        // ===== ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА =====
-        function toggleLanguage() {
-            currentLang = currentLang === 'en' ? 'ru' : 'en';
-            document.getElementById('langToggle').textContent = currentLang === 'en' ? '🇬 EN' : '🇷🇺 RU';
-            updateLanguageUI();
-            initQuiz();
-        }
-
-        function updateLanguageUI() {
-            const t = translations[currentLang];
-            document.querySelectorAll('[data-key]').forEach(el => {
-                const key = el.getAttribute('data-key');
-                if (t[key]) el.textContent = t[key];
-            });
-            updateProgress();
-            renderQuestions();
-        }
-
-        // ===== ОТРИСОВКА ВОПРОСОВ =====
-        function renderQuestions() {
-            const container = document.getElementById('quizContainer');
-            container.innerHTML = '';
-            const qs = questions[currentLang];
-            const t = translations[currentLang];
-            
-            qs.forEach((q, index) => {
-                const card = document.createElement('div');
-                card.className = 'question-card' + (index === 0 ? ' active' : '');
-                card.id = 'question-' + index;
-                
-                card.innerHTML = `
-                    <div class="planet-icon">${q.planet.split(' ')[0]}</div>
-                    <div class="question-number">Question ${index + 1} of ${qs.length}</div>
-                    <div class="question-text">${q.question}</div>
-                    <div class="answers" id="answers-${index}">
-                        ${q.answers.map((a, i) => `
-                            <button class="answer-btn" onclick="checkAnswer(${index}, ${i})" data-index="${i}">
-                                ${String.fromCharCode(65 + i)}) ${a.text}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <button class="hint-btn" onclick="toggleHint(${index})">${t.hint}</button>
-                    <div class="hint-text" id="hint-${index}">${q.hint}</div>
-                    <div class="follow-up" id="followup-${index}">
-                        <div class="follow-up-label">${t.followUpLabel}</div>
-                        <div style="margin-bottom: 10px; color: #fff; font-size: 1.1em;">${q.followUp}</div>
-                        <textarea class="follow-up-input" rows="2" placeholder="${t.followUpPlaceholder}" id="input-${index}"></textarea>
-                    </div>
-                `;                container.appendChild(card);
-            });
-        }
-
-        // ===== ПОДСКАЗКА =====
-        function toggleHint(index) {
-            document.getElementById('hint-' + index).classList.toggle('show');
-        }
-
-        // ===== ПРОВЕРКА ОТВЕТА =====
-        function checkAnswer(questionIndex, answerIndex) {
-            if (answered[questionIndex]) return;
-            const q = questions[currentLang][questionIndex];
-            const buttons = document.querySelectorAll(`#answers-${questionIndex} .answer-btn`);
-            const isCorrect = q.answers[answerIndex].correct;
-            
-            buttons.forEach((btn, idx) => {
-                btn.disabled = true;
-                if (idx === answerIndex) btn.classList.add(isCorrect ? 'correct' : 'wrong');
-                if (q.answers[idx].correct) btn.classList.add('correct');
-            });
-            
-            answered[questionIndex] = true;
-            userAnswers[questionIndex] = answerIndex;
-            
-            if (isCorrect) { score++; playSound('correct'); } else { playSound('wrong'); }
-            
-            showBonusStar();
-            updateProgress();
-        }
-
-        // ===== ПОКАЗАТЬ ЗВЁЗДОЧКУ =====
-        function showBonusStar() {
-            const star = document.getElementById('bonusStar');
-            star.classList.add('show');
-        }
-
-        // ===== СПРЯТАТЬ ЗВЁЗДОЧКУ =====
-        function hideBonusStar() {
-            const star = document.getElementById('bonusStar');
-            star.classList.remove('show');
-        }
-
-        // ===== ПОКАЗАТЬ БОНУСНЫЙ ВОПРОС =====
-        function showBonusQuestion() {
-            const followUp = document.getElementById('followup-' + currentQuestion);
-            if (followUp) {
-                followUp.classList.add('show');
-                followUp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                hideBonusStar();            }
-        }
-
-        // ===== ЗВУКОВЫЕ ЭФФЕКТЫ =====
-        function playSound(type) {
-            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-            oscillator.connect(gainNode); gainNode.connect(audioContext.destination);
-            
-            if (type === 'correct') {
-                oscillator.frequency.value = 523.25; oscillator.type = 'sine';
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-                oscillator.start(audioContext.currentTime); oscillator.stop(audioContext.currentTime + 0.5);
-            } else {
-                oscillator.frequency.value = 200; oscillator.type = 'sawtooth';
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-                oscillator.start(audioContext.currentTime); oscillator.stop(audioContext.currentTime + 0.3);
-            }
-        }
-
-        // ===== ПРОГРЕСС =====
-        function updateProgress() {
-            const answeredCount = answered.filter(a => a).length;
-            const t = translations[currentLang];
-            document.getElementById('progressBar').textContent = `${answeredCount}/9 ${t.progress}`;
-            document.getElementById('progressBar').style.width = (answeredCount / 9 * 100) + '%';
-        }
-
-        // ===== НАВИГАЦИЯ =====
-        function nextQuestion() {
-            if (currentQuestion < 8) {
-                document.getElementById('question-' + currentQuestion).classList.remove('active');
-                currentQuestion++;
-                document.getElementById('question-' + currentQuestion).classList.add('active');
-                updateNavButtons();
-                hideBonusStar();
-                document.getElementById('question-' + currentQuestion).scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } else { showResults(); }
-        }
-
-        function prevQuestion() {
-            if (currentQuestion > 0) {
-                document.getElementById('question-' + currentQuestion).classList.remove('active');
-                currentQuestion--;
-                document.getElementById('question-' + currentQuestion).classList.add('active');
-                updateNavButtons();
-                hideBonusStar();                document.getElementById('question-' + currentQuestion).scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        }
-
-        function updateNavButtons() {
-            const t = translations[currentLang];
-            document.getElementById('prevBtn').disabled = currentQuestion === 0;
-            document.getElementById('nextBtn').textContent = currentQuestion === 8 ? t.results : t.next;
-        }
-
-        // ===== РЕЗУЛЬТАТЫ =====
-        function showResults() {
-            document.getElementById('navButtons').style.display = 'none';
-            document.getElementById('quizContainer').style.display = 'none';
-            document.querySelector('.progress-bar').style.display = 'none';
-            hideBonusStar();
-            
-            const results = document.getElementById('results');
-            results.classList.add('show');
-            
-            const t = translations[currentLang];
-            const percentage = (score / 9) * 100;
-            let title, icon, message;
-            
-            if (percentage === 100) {
-                title = t.resultMaster; icon = "🌟"; message = t.resultMasterMsg; createConfetti();
-            } else if (percentage >= 66) {
-                title = t.resultExplorer; icon = "🛸"; message = t.resultExplorerMsg; createConfetti();
-            } else if (percentage >= 33) {
-                title = t.resultCadet; icon = ""; message = t.resultCadetMsg;
-            } else {
-                title = t.resultNewbie; icon = "👽"; message = t.resultNewbieMsg;
-            }
-            
-            document.getElementById('resultsTitle').textContent = title;
-            document.getElementById('resultsIcon').textContent = icon;
-            document.getElementById('scoreDisplay').textContent = `${score}/9`;
-            document.getElementById('resultsMessage').textContent = message;
-            
-            let bonusPoints = 0;
-            for (let i = 0; i < 9; i++) {
-                const input = document.getElementById('input-' + i);
-                if (input && input.value.trim().length > 10) bonusPoints++;
-            }
-            
-            if (bonusPoints > 0) {
-                const bonusDiv = document.createElement('div');
-                bonusDiv.style.cssText = 'margin-top: 20px; padding: 15px; background: rgba(255, 215, 0, 0.2); border-radius: 10px; border: 2px solid #ffd700;';
-                bonusDiv.innerHTML = `<strong style="color: #ffd700;">${t.bonus.replace('{points}', bonusPoints)}</strong>`;
-                document.getElementById('resultsMessage').after(bonusDiv);            }
-        }
-
-        // ===== КОНФЕТТИ =====
-        function createConfetti() {
-            const colors = ['#00f3ff', '#ff00f7', '#ffd700', '#00ff64', '#ff3232'];
-            for (let i = 0; i < 50; i++) {
-                setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.style.left = Math.random() * 100 + 'vw';
-                    confetti.style.top = '-10px';
-                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-                    document.body.appendChild(confetti);
-                    setTimeout(() => confetti.remove(), 4000);
-                }, i * 50);
-            }
-        }
-
-        // ===== ПЕРЕЗАПУСК =====
-        function restartQuiz() {
-            document.getElementById('results').classList.remove('show');
-            document.getElementById('navButtons').style.display = 'flex';
-            document.getElementById('quizContainer').style.display = 'block';
-            document.querySelector('.progress-bar').style.display = 'block';
-            initQuiz();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // ===== ЗАПУСК =====
-        function createStars() {
-            const starsContainer = document.getElementById('stars');
-            for (let i = 0; i < 100; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                star.style.animationDelay = Math.random() * 3 + 's';
-                starsContainer.appendChild(star);
-            }
-        }
-        
-        createStars();
-        initQuiz();
-    </script>
-</body>
-</html>
+function setStartLang(lang){currentLang=lang;document.getElementById('startBtnEN').className='start-lang-btn'+(lang==='en'?' active en':'');document.getElementById('startBtnRU').className='start-lang-btn'+(lang==='ru'?' active ru':'')}
+function setLanguage(lang){currentLang=lang;document.getElementById('btnEN').className='lang-btn'+(lang==='en'?' active en':'');document.getElementById('btnRU').className='lang-btn'+(lang==='ru'?' active ru':'');updateUI();renderQuestions()}
+function updateUI(){const t=translations[currentLang];document.querySelectorAll('[data-key]').forEach(el=>{const k=el.getAttribute('data-key');if(t[k])el.textContent=t[k]})}
+function toggleMusic(){musicOn=!musicOn;if(musicOn){bgMusic.play().catch(()=>{});musicBtn.className='music-control on';musicBtn.innerHTML='🎵'}else{bgMusic.pause();musicBtn.className='music-control off';musicBtn.innerHTML='🔇'}}
+function startQuiz(){bgMusic.volume=0.3;bgMusic.play().catch(()=>{});document.getElementById('startOverlay').classList.add('hidden');document.getElementById('quizContainer').classList.add('show');initQuiz()}
+function initQuiz(){currentQuestion=0;score=0;answered=new Array(9).fill(false);renderQuestions();updateProgress()}
+function renderQuestions(){const c=document.getElementById('quizCards');c.innerHTML='';const qs=questions[currentLang],t=translations[currentLang];qs.forEach((q,i)=>{const card=document.createElement('div');card.className='question-card'+(i===0?' active':'');card.id='q'+i;card.innerHTML=`<div class="planet-icon">${q.planet.split(' ')[0]}</div><div class="question-number">Question ${i+1}/9</div><div class="question-text">${q.question}</div><div class="answers">${q.answers.map((a,j)=>`<button class="answer-btn" onclick="check(${i},${j})">${String.fromCharCode(65+j)}) ${a.text}</button>`).join('')}</div><button class="hint-btn" onclick="toggleHint(${i})">${t.hint}</button><div class="hint-text" id="h${i}">${q.hint}</div><div class="follow-up" id="f${i}"><div class="follow-up-label">${t.followUpLabel}</div><div style="margin-bottom:10px">${q.followUp}</div><textarea class="follow-up-input" rows="2" placeholder="${t.followUpPlaceholder}"></textarea></div>`;c.appendChild(card)})}
+function toggleHint(i){document.getElementById('h'+i).classList.toggle('show')}
+function check(qi,ai){if(answered[qi])return;const q=questions[currentLang][qi],btns=document.querySelectorAll(`#q${qi} .answer-btn`),ok=q.answers[ai].correct;btns.forEach((b,j)=>{b.disabled=true;if(j===ai)b.classList.add(ok?'correct':'wrong');if(q.answers[j].correct)b.classList.add('correct')});answered[qi]=true;if(ok)score++;playSound(ok?'ok':'err');document.getElementById('bonusStar').classList.add('show');updateProgress()}
+function showBonusQuestion(){const f=document.getElementById('f'+currentQuestion);if(f){f.classList.add('show');f.scrollIntoView({behavior:'smooth'});document.getElementById('bonusStar').classList.remove('show')}}
+function playSound(t){const ctx=new(window.AudioContext||window.webkitAudioContext)(),osc=ctx.createOscillator(),g=ctx.createGain();osc.connect(g);g.connect(ctx.destination);osc.frequency.value=t==='ok'?523:200;osc.type=t==='ok'?'sine':'sawtooth';g.gain.setValueAtTime(.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.3);osc.start(ctx.currentTime);osc.stop(ctx.currentTime+.3)}
+function updateProgress(){const n=answered.filter(a=>a).length;document.getElementById('progressBar').textContent=`${n}/9 🚀`;document.getElementById('progressBar').style.width=(n/9*100)+'%'}
+function nextQuestion(){if(currentQuestion<8){document.getElementById('q'+currentQuestion).classList.remove('active');currentQuestion++;document.getElementById('q'+currentQuestion).classList.add('active');document.getElementById('bonusStar').classList.remove('show');showResults()}else showResults()}function prevQuestion(){if(currentQuestion>0){document.getElementById('q'+currentQuestion).classList.remove('active');currentQuestion--;document.getElementById('q'+currentQuestion).classList.add('active');document.getElementById('bonusStar').classList.remove('show')}}
+function showResults(){if(currentQuestion<8)return;document.getElementById('navButtons').style.display='none';document.getElementById('quizCards').style.dis
