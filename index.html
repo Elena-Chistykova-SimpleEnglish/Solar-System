@@ -10,6 +10,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a1a;
 .stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s infinite}
 @keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* СТАРТОВЫЙ ЭКРАН */
 .start-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(5,5,20,.95);z-index:2000;display:flex;align-items:center;justify-content:center;animation:fadeIn .5s ease;overflow-y:auto;padding:20px}
 .start-overlay.hidden{display:none!important}
 .start-card{background:rgba(15,15,35,.98);border:3px solid #00f3ff;border-radius:25px;max-width:550px;width:100%;box-shadow:0 0 40px rgba(0,243,255,.6);animation:slideIn .6s ease;text-align:center;position:relative;overflow:hidden}
@@ -27,6 +29,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a1a;
 .start-rules li{padding:4px 0;font-size:.9em;line-height:1.4}
 .start-btn{background:linear-gradient(135deg,#00f3ff,#ff00f7);border:none;color:#fff;padding:14px 45px;border-radius:30px;cursor:pointer;font-size:1.2em;font-weight:700;transition:all .3s ease;box-shadow:0 0 25px rgba(0,243,255,.7);margin-top:8px}
 .start-btn:hover{transform:scale(1.06)}
+
+/* КВИЗ */
 .container{max-width:800px;margin:0 auto;padding:20px;position:relative;z-index:1;display:none}
 .container.show{display:block!important;animation:fadeIn .6s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -43,11 +47,11 @@ h1{font-size:2.3em;margin-bottom:8px;text-shadow:0 0 10px #00f3ff}
 .question-card{background:rgba(10,10,26,.95);border:3px solid #00f3ff;border-radius:20px;padding:22px;margin-bottom:22px;display:none}
 .question-card.active{display:block!important;animation:slideIn .5s ease}
 .planet-icon{font-size:2.8em;margin-bottom:8px;text-align:center}
-.question-number{color:#ff00f7;font-weight:700;margin-bottom:8px;text-align:center}
-.question-text{font-size:1.3em;margin-bottom:18px;text-align:center}
+.question-number{color:#ff00f7;font-weight:700;margin-bottom:8px;text-align:center}.question-text{font-size:1.3em;margin-bottom:18px;text-align:center}
 .answers{display:flex;flex-direction:column;gap:10px}
 .answer-btn{background:rgba(0,243,255,.12);border:2px solid #00f3ff;color:#fff;padding:13px 18px;border-radius:10px;cursor:pointer;font-size:1em;text-align:left}
-.answer-btn:hover{background:rgba(0,243,255,.35)}.answer-btn.correct{background:rgba(0,255,100,.35);border-color:#00ff64}
+.answer-btn:hover{background:rgba(0,243,255,.35)}
+.answer-btn.correct{background:rgba(0,255,100,.35);border-color:#00ff64}
 .answer-btn.wrong{background:rgba(255,50,50,.35);border-color:#ff3232}
 .answer-btn:disabled{cursor:not-allowed}
 .hint-btn{background:rgba(255,215,0,.25);border:2px solid #ffd700;color:#ffd700;padding:7px 14px;border-radius:8px;cursor:pointer;margin:12px 0 8px;width:100%}
@@ -78,9 +82,9 @@ h1{font-size:2.3em;margin-bottom:8px;text-shadow:0 0 10px #00f3ff}
 <div class="stars" id="stars"></div>
 <audio id="bgMusic" loop></audio>
 
+<!-- СТАРТОВЫЙ ЭКРАН -->
 <div class="start-overlay" id="startOverlay">
   <div class="start-card">
-    <!-- ИСПРАВЛЕНО: добавлены ID для кнопок языка -->
     <div class="start-lang">
       <button class="start-lang-btn active en" id="startBtnEN" onclick="setStartLang('en')">🇬🇧 EN</button>
       <button class="start-lang-btn ru" id="startBtnRU" onclick="setStartLang('ru')">🇷🇺 RU</button>
@@ -92,16 +96,18 @@ h1{font-size:2.3em;margin-bottom:8px;text-shadow:0 0 10px #00f3ff}
       <div class="start-rules">
         <h3 id="rulesTitle">📋 Rules:</h3>
         <ul>
-          <li id="rule1">✅ +1 point for correct answer</li>
-          <li id="rule2">⭐ Click star for bonus question</li>
+          <li id="rule1">✅ +1 point for correct answer</li>          <li id="rule2">⭐ Click star for bonus question</li>
           <li id="rule3">💡 Hint shows cool fact</li>
           <li id="rule4">🪐 9 planets — 9 questions</li>
-        </ul>      </div>
-      <button class="start-btn" id="startBtn" onclick="startQuiz()">🚀 Let's Go!</button>
+        </ul>
+      </div>
+      <!-- Кнопка с надёжным обработчиком -->
+      <button class="start-btn" id="startBtn">🚀 Let's Go!</button>
     </div>
   </div>
 </div>
 
+<!-- КВИЗ -->
 <div class="container" id="quizContainer">
   <header>
     <button class="music-control on" id="musicBtn" onclick="toggleMusic()">🎵</button>
@@ -131,21 +137,17 @@ h1{font-size:2.3em;margin-bottom:8px;text-shadow:0 0 10px #00f3ff}
 <script>
 let currentLang='en',currentQuestion=0,score=0,answered=[],musicOn=true;
 const bgMusic=document.getElementById('bgMusic');
-
-// Загружаем музыку
 bgMusic.src='https://dl.dropboxusercontent.com/scl/fi/c18enm51euepmcc82ufi1/space-ranger-moire-main-version-03-04-10814.mp3?rlkey=zpj2ou5ggilqinzsgrmmsysn1&st=bqvdm4es';
 bgMusic.volume=0.3;
 
-// Переводы
 const t={
   en:{sT:"🚀 SPACE QUIZ",sS:"Solar System Adventure",rT:"📋 Rules:",r1:"✅ +1 point for correct answer",r2:"⭐ Click star for bonus question",r3:"💡 Hint shows cool fact",r4:"🪐 9 planets — 9 questions",sB:"🚀 Let's Go!",qT:"🚀 SPACE QUIZ",qS:"Solar System Adventure",bk:"⬅️ Back",nx:"Next ➡️",rs:"🔄 Play Again",hn:"💡 Hint",fL:"💬 Bonus Question:",fP:"Write your answer...",pr:"🚀",bL:"Bonus!",rM:"🌟 Cosmic Master!",rMM:"Amazing job!",rE:"🌠 Space Explorer!",rEM:"Great job!",rC:"🌍 Earth Cadet!",rCM:"Good start!",rN:"👽 Alien Newbie!",rNM:"Keep learning!"},
   ru:{sT:"🚀 КОСМИЧЕСКИЙ КВИЗ",sS:"Приключение в Солнечной системе",rT:"📋 Правила:",r1:"✅ +1 балл за правильный ответ",r2:"⭐ Нажми на звёздочку",r3:"💡 Подсказка покажет факт",r4:"🪐 9 планет — 9 вопросов",sB:"🚀 Поехали!",qT:"🚀 КОСМИЧЕСКИЙ КВИЗ",qS:"Приключение в Солнечной системе",bk:"⬅️ Назад",nx:"Вперёд ➡️",rs:"🔄 Играть снова",hn:"💡 Подсказка",fL:"💬 Бонусный вопрос:",fP:"Напиши ответ...",pr:"🚀",bL:"Бонус!",rM:"🌟 Космический Мастер!",rMM:"Потрясающе!",rE:"🌠 Исследователь!",rEM:"Отлично!",rC:"🌍 Земной Кадет!",rCM:"Хорошее начало!",rN:"👽 Новичок!",rNM:"Не переживай!"}
 };
 
-// Вопросы
-const q={en:[
-  {p:"☿️ Mercury",q:"Why is DAY longer than YEAR on Mercury?",a:[{t:"Spins slowly, orbits fast",c:true},{t:"It's lazy 😴",c:false},{t:"Aliens stop time",c:false}],f:"More birthdays on Mercury?",h:"🌡️ Day=59 Earth days, Year=88 days!"},
-  {p:"♀️ Venus",q:"Why is Venus the HOTTEST?",a:[{t:"Closest to Sun",c:false},{t:"CO₂ clouds trap heat",c:true},{t:"Volcanoes everywhere",c:false}],f:"Visit Venus? What needed?",h:"🔥 Hotter than Mercury!"},  {p:"🌍 Earth",q:"Only planet with liquid water?",a:[{t:"True",c:true},{t:"False",c:false}],f:"Best thing about Earth?",h:"💧 Has liquid water oceans!"},
+const q={en:[  {p:"☿️ Mercury",q:"Why is DAY longer than YEAR on Mercury?",a:[{t:"Spins slowly, orbits fast",c:true},{t:"It's lazy 😴",c:false},{t:"Aliens stop time",c:false}],f:"More birthdays on Mercury?",h:"🌡️ Day=59 Earth days, Year=88 days!"},
+  {p:"♀️ Venus",q:"Why is Venus the HOTTEST?",a:[{t:"Closest to Sun",c:false},{t:"CO₂ clouds trap heat",c:true},{t:"Volcanoes everywhere",c:false}],f:"Visit Venus? What needed?",h:"🔥 Hotter than Mercury!"},
+  {p:"🌍 Earth",q:"Only planet with liquid water?",a:[{t:"True",c:true},{t:"False",c:false}],f:"Best thing about Earth?",h:"💧 Has liquid water oceans!"},
   {p:"♂️ Mars",q:"What's TRUE about Mars?",a:[{t:"Green aliens 👽",c:false},{t:"Biggest volcano",c:true},{t:"Cola rain 🥤",c:false}],f:"3 things to take to Mars?",h:"🏔️ Olympus Mons 3x Everest!"},
   {p:"♃ Jupiter",q:"How big is Jupiter?",a:[{t:"2.5x all planets combined!",c:true},{t:"Same as Earth",c:false},{t:"Smaller than Saturn",c:false}],f:"What to see on Jupiter?",h:"🌟 King of planets!"},
   {p:"♄ Saturn",q:"Rings made of...",a:[{t:"Gold/diamonds 💎",c:false},{t:"Ice, rock, dust",c:true},{t:"Old satellites",c:false}],f:"Draw Saturn: 🪐 + ?",h:"💍 Billions of ice particles!"},
@@ -164,9 +166,9 @@ const q={en:[
   {p:"🪙 Плутон",q:"Почему «карликовый»?",a:[{t:"Маленький",c:true},{t:"Плохое поведение",c:false},{t:"Ошибка",c:false}],f:"Снова планета?",h:"🌌 Меньше Луны!"}
 ]};
 
+// ===== ФУНКЦИИ =====
 function setStartLang(l){
   currentLang=l;
-  // ИСПРАВЛЕНО: Теперь ID кнопок существуют
   document.getElementById('startBtnEN').className='start-lang-btn'+(l==='en'?' active en':'');
   document.getElementById('startBtnRU').className='start-lang-btn'+(l==='ru'?' active ru':'');
   uSU();
@@ -184,21 +186,39 @@ function uSU(){
 }
 function setLanguage(l){currentLang=l;document.getElementById('btnEN').className='lang-btn'+(l==='en'?' active en':'');document.getElementById('btnRU').className='lang-btn'+(l==='ru'?' active ru':'');uUI();renderQuestions()}
 function uUI(){const x=t[currentLang];document.getElementById('quizTitle').textContent=x.qT;document.getElementById('quizSubtitle').textContent=x.qS;document.getElementById('prevBtn').textContent=x.bk;document.getElementById('nextBtn').textContent=x.nx;document.getElementById('restartBtn').textContent=x.rs;document.getElementById('bonusLabel').textContent=x.bL;document.querySelectorAll('.hint-btn').forEach(b=>b.textContent=x.hn);document.querySelectorAll('.follow-up-label').forEach(l=>l.textContent=x.fL);document.querySelectorAll('.follow-up-input').forEach(i=>i.placeholder=x.fP);updateProgress()}
-function toggleMusic(){musicOn=!musicOn;if(musicOn){bgMusic.play().catch(e=>console.log('Audio play failed:',e));musicBtn.className='music-control on';musicBtn.innerHTML='🎵'}else{bgMusic.pause();musicBtn.className='music-control off';musicBtn.innerHTML='🔇'}}
+
+function toggleMusic(){musicOn=!musicOn;if(musicOn){bgMusic.play().catch(()=>{});musicBtn.className='music-control on';musicBtn.innerHTML='🎵'}else{bgMusic.pause();musicBtn.className='music-control off';musicBtn.innerHTML='🔇'}}
+
+// ===== НАДЁЖНЫЙ ПЕРЕХОД НА КВИЗ =====
 function startQuiz(){
-  console.log('Starting quiz...');
-  if(musicOn){bgMusic.play().catch(e=>console.log('Autoplay blocked:',e))}
-  document.getElementById('startOverlay').classList.add('hidden');
-  document.getElementById('quizContainer').classList.add('show');
+  console.log('🚀 Start button clicked!');
+  
+  // Пробуем включить музыку
+  if(musicOn){bgMusic.play().catch(()=>{})}  
+  // Получаем элементы
+  const overlay=document.getElementById('startOverlay');
+  const container=document.getElementById('quizContainer');
+  
+  // Надёжное переключение через style.display + классы
+  if(overlay){
+    overlay.classList.add('hidden');
+    overlay.style.display='none';
+  }
+  if(container){
+    container.classList.add('show');
+    container.style.display='block';
+  }
+  
+  console.log('✅ Transition executed');
   initQuiz();
 }
+
 function initQuiz(){currentQuestion=0;score=0;answered=new Array(9).fill(false);renderQuestions();updateProgress();updateNav()}
 function renderQuestions(){const c=document.getElementById('quizCards');if(!c)return;c.innerHTML='';const qs=q[currentLang],x=t[currentLang];qs.forEach((z,i)=>{const card=document.createElement('div');card.className='question-card'+(i===0?' active':'');card.id='q'+i;card.innerHTML=`<div class="planet-icon">${z.p.split(' ')[0]}</div><div class="question-number">Question ${i+1}/9</div><div class="question-text">${z.q}</div><div class="answers">${z.a.map((a,j)=>`<button class="answer-btn" onclick="check(${i},${j})">${String.fromCharCode(65+j)}) ${a.t}</button>`).join('')}</div><button class="hint-btn" onclick="toggleHint(${i})">${x.hn}</button><div class="hint-text" id="h${i}">${z.h}</div><div class="follow-up" id="f${i}"><div class="follow-up-label">${x.fL}</div><div style="margin-bottom:8px">${z.f}</div><textarea class="follow-up-input" placeholder="${x.fP}"></textarea></div>`;c.appendChild(card)})}
-function toggleHint(i){document.getElementById('h'+i).classList.toggle('show')}function check(qi,ai){if(answered[qi])return;const qs=q[currentLang][qi],btns=document.querySelectorAll(`#q${qi} .answer-btn`),ok=qs.a[ai].c;btns.forEach((b,j)=>{b.disabled=true;if(j===ai)b.classList.add(ok?'correct':'wrong');if(qs.a[j].c)b.classList.add('correct')});answered[qi]=true;if(ok)score++;playSound(ok);document.getElementById('bonusStar').classList.add('show');updateProgress()}
+function toggleHint(i){document.getElementById('h'+i).classList.toggle('show')}
+function check(qi,ai){if(answered[qi])return;const qs=q[currentLang][qi],btns=document.querySelectorAll(`#q${qi} .answer-btn`),ok=qs.a[ai].c;btns.forEach((b,j)=>{b.disabled=true;if(j===ai)b.classList.add(ok?'correct':'wrong');if(qs.a[j].c)b.classList.add('correct')});answered[qi]=true;if(ok)score++;playSound(ok);document.getElementById('bonusStar').classList.add('show');updateProgress()}
 function showBonusQuestion(){const f=document.getElementById('f'+currentQuestion);if(f){f.classList.add('show');f.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('bonusStar').classList.remove('show')}}
 function playSound(ok){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),osc=ctx.createOscillator(),g=ctx.createGain();osc.connect(g);g.connect(ctx.destination);osc.frequency.value=ok?523:200;osc.type=ok?'sine':'sawtooth';g.gain.setValueAtTime(.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.3);osc.start(ctx.currentTime);osc.stop(ctx.currentTime+.3)}catch(e){}}
 function updateProgress(){const n=answered.filter(a=>a).length,x=t[currentLang];document.getElementById('progressBar').textContent=`${n}/9 ${x.pr}`;document.getElementById('progressBar').style.width=(n/9*100)+'%'}
-function nextQuestion(){if(currentQuestion<8){document.getElementById('q'+currentQuestion).classList.remove('active');currentQuestion++;document.getElementById('q'+currentQuestion).classList.add('active');updateNav();document.getElementById('bonusStar').classList.remove('show')}else showResults()}
-function prevQuestion(){if(currentQuestion>0){document.getElementById('q'+currentQuestion).classList.remove('active');currentQuestion--;document.getElementById('q'+currentQuestion).classList.add('active');updateNav();document.getElementById('bonusStar').classList.remove('show')}}
-function updateNav(){const x=t[currentLang];document.getElementById('prevBtn').disabled=currentQuestion===0;document.getElementById('nextBtn').textContent=currentQuestion===8?x.rs:x.nx}
-function showResults(){document.getElementById('navButtons').style.display='none';document.getElementById
+function nextQuestion(){if(currentQuestion<8){document.getElementById('q'+currentQuestion).classList.remove('active');currentQuestion++;document.getElementById('q'+currentQuestion').classList.add('active');updateNav();document.getElementById('bonusStar').classList.remove('show')}else showResults()}
+function prevQuestion(){if(currentQuestion>0){document.getElementById('q'+currentQuestion).classList.remove('active');currentQuestion--;document.getElementById('q'+currentQuestion).classList.add('active');updateNav();document.getElementById('bonusStar').classList.remove('show'
